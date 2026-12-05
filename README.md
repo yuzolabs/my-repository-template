@@ -35,6 +35,18 @@ Pi はホスト上で直接動作します。隔離用のコンテナは提供�
 
    macOS 標準の BSD sed を使う場合は、`sed -i ''` と指定してください。`prek` は uv の dev グループに含まれるため、`uv run prek install` で実行します。
 
+## 検証
+
+変更後は次のコマンドで品質と動作を確認できます。
+
+- `bun run check` は `lint:md`、`lint:docs`、`test` を順に実行します。
+  - `lint:md` は markdownlint-cli2 で Markdown 全体を検査します。
+  - `lint:docs` は textlint で `README.md`、`AGENTS.md`、`docs` 配下の日本語文書を検査します。
+  - `test` は `.github/tests` の Python テストを実行します。
+- `uv run prek run --all-files` は Git フック（gitleaks、Semgrep、zizmor など）を全ファイルに対して実行します。
+
+AI エージェント向けの作業手順と完了の条件は [AGENTS.md](AGENTS.md) にあります。
+
 ## git worktree での並列作業
 
 worktrunk（`wt`）を使う場合は、次のコマンドで worktree を作成できます。
