@@ -9,13 +9,11 @@
 - Bun: `package.json` と `bun.lock`
 - uv: `pyproject.toml` と `uv.lock`
 - GitHub Actions: `.github/workflows/` のアクション参照
-- Docker: `.devcontainer/Dockerfile` のベースイメージ
 - pre-commit: `.pre-commit-config.yaml` のフック参照
 
 patch・minor 更新は、必須 CI の成功後に squash merge します。
 major 更新も PR を作成しますが、自動マージは有効化せず、所有者が手動で確認します。
 更新種別が不明な場合も手動確認が必要です。PR のタイトルやラベルは判定に使いません。
-Dockerfile 内のインストールコマンドなど、Dependabot が認識しないバージョン指定は対象外です。
 
 ## 自動マージの権限
 
@@ -63,7 +61,7 @@ API の失敗や設定不足があれば、有効化せずに失敗します。
 - `dependency-validation`: ロックファイルの整合性、ツールの起動、自動マージのガードのテスト
 
 Dependabot の PR でもセキュリティスキャンを省略しません。
-機能テストやコンテナのビルドテストは含まれないため、プロジェクト固有のテストは別途追加してください。
+機能テストは含まれないため、プロジェクト固有のテストは別途追加してください。
 追加した必須ジョブは、集約ジョブの `needs` にも含めてください。
 
 ## GitHub 側の設定
