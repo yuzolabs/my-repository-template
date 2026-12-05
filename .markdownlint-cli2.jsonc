@@ -8,7 +8,10 @@
     "fenced-code-language": false, // MD040: コードブロックの言語指定を許容
     "first-line-heading": false // MD041: ファイルの最初の行が見出しであることを要求しない
   },
+  "gitignore": true, // .gitignore の対象（node_modules、.venv など）はチェック対象外
   "ignores": [
-    "node_modules"
-  ] // node_modules配下はチェック対象外
+    // 上流から取り込んだ Agent Skills は本文を編集せずに同期するため対象外
+    ".agents/skills/agent-browser/**",
+    ".agents/skills/skill-creator/**"
+  ]
 }
