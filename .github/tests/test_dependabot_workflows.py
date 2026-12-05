@@ -155,7 +155,7 @@ class DependabotWorkflowTests(unittest.TestCase):
             self.assertIn(guard, condition)
         actions = [step["uses"] for step in AUTO_MERGE_JOB["steps"] if "uses" in step]
         self.assertEqual(len(actions), 1)
-        self.assertRegex(actions[0], r"^dependabot/fetch-metadata@[0-9a-f]{40}$")
+        self.assertRegex(actions[0], r"^dependabot/fetch-metadata@v\d+\.\d+\.\d+$")
         self.assertEqual(set(AUTO_MERGE_JOB["steps"][1]["with"]), {"github-token"})
 
     def test_ci_is_read_only_and_runs_for_dependabot(self):
@@ -163,7 +163,7 @@ class DependabotWorkflowTests(unittest.TestCase):
         gate = SECURITY_WORKFLOW["jobs"]["dependency-update-ci"]
         self.assertEqual(gate["if"], "always()")
         self.assertEqual(set(gate["needs"]), {
-            "gitleaks", "semgrep", "zizmor", "dependency-validation",
+            "gitleaks", "semgrep", "zizmor", "dependency-validation", "lockfile",
         })
         for job in SECURITY_WORKFLOW["jobs"].values():
             self.assertNotIn("dependabot[bot]", job.get("if", ""))

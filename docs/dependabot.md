@@ -35,7 +35,7 @@ Organization 所有のリポジトリでは、今回の自動マージ用ジョ�
 
 自動マージ用ワークフローは `pull_request_target` で起動し、GitHub API だけを操作します。
 PR のコードの checkout、依存関係のインストール、キャッシュの復元は行いません。
-使用するアクションはコミット SHA に固定しています。
+使用するアクションはリリースタグで参照し、`.github/workflows/actions.lock` でコミットを固定しています。
 
 有効化の前に、次の条件を確認します。
 
@@ -58,6 +58,7 @@ API の失敗や設定不足があれば、有効化せずに失敗します。
 - `gitleaks`: シークレットスキャン
 - `semgrep`: 静的解析
 - `zizmor`: Actions の静的解析
+- `lockfile`: `actions.lock` の検証
 - `dependency-validation`: ロックファイルの整合性、ツールの起動、自動マージのガードのテスト
 
 Dependabot の PR でもセキュリティスキャンを省略しません。
@@ -79,6 +80,50 @@ Dependabot の pre-commit 更新は `.pre-commit-config.yaml` だけを更新し
 そのため Semgrep、gitleaks、zizmor の更新 PR ではこのテストが失敗し、必須 CI `dependency-update-ci` が失敗して自動マージされません。
 所有者が CI 側の版（Semgrep はコンテナの digest も）を同じ版に合わせてからマージしてください。
 Dependabot 以外のコミットが入った PR は自動マージの対象外になるため、手動でマージします。
+
+## Action の固定（actions.lock）
+
+ワークフローの Action（`uses:`）はリリースタグ（例: `actions/checkout@v7.0.1`）で参照し、実行するコミットは `.github/workflows/actions.lock` で固定します。
+`actions.lock` は GitHub CLI 拡張機能 `gh-actions-lock`（`gh extension install github/gh-actions-lock` で導入）の `gh actions-lock` が生成するため、手で編集しません。
+`security-scan.yml` と `dependabot-auto-merge.yml` の 2 つのワークフローを登録しています。
+
+各依存について `ref`、`commit`、`owner_id` と `repo_id`、composite action が使う間接依存（現在は `zizmor-action` が使う `github/codeql-action`）を記録します。
+詳細は GitHub 公式ドキュメントの [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) と [Locking workflow dependencies](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) を参照してください。
+
+### 更新手順と差分の確認
+
+ワークフローや `uses:` を追加・変更したら `gh actions-lock` を実行し、`.github/workflows/` をまとめてコミットします。
+Dependabot が登録済みワークフローの Action を更新する PR では、対応するロックファイルのエントリも同じ PR で再生成されます。
+
+差分の確認では、`commit` の変化はコードの変更として確認します。
+`owner_id` や `repo_id` の変化は別のリポジトリへの差し替えの可能性があるため、マージ前に調査してください。
+
+タグが上流で移動した場合は `gh actions-lock --relock` を使います。
+履歴の書き換えでコミットが到達できなくなった場合は、上流の履歴を人が確認したうえで `gh actions-lock --accept-moved` を使います。
+`--accept-moved` を自動化で使うことはありません。
+
+### 検証と対象外の範囲
+
+CI の `lockfile` ジョブは、`github/gh-actions-lock@verify/v0.5.1` で `gh actions-lock --verify` を実行します。
+これにより、ロックファイルとワークフローの一致と、ロックしたコミットが上流で有効かを検証します。
+
+`.github/tests/test_actions_lock.py`（`bun run test` で実行）はオフラインで以下を検査します。
+
+- 全ワークフローの `uses:` がロックファイルに記録されているか。
+- 各依存に `commit` とリポジトリ ID があるか。
+- 他リポジトリの reusable workflow 呼び出し（`jobs.<id>.uses`）がフルコミット SHA で参照されているか。
+
+reusable workflow 呼び出しとコンテナイメージはロックファイルの対象外です。
+Semgrep のコンテナは引き続き digest で固定します。
+
+### スキャナと許可リストの注意点
+
+Semgrep の Community ルール `github-actions-mutable-action-tag` はロックファイルを読めず、ロック済みのタグ参照も報告します。
+そのため CI と pre-commit の Semgrep では `--exclude-rule` によりこのルールだけを除外しています（[semgrep/semgrep-rules#4132](https://github.com/semgrep/semgrep-rules/issues/4132)）。
+zizmor はロックファイルを認識するため、ロック済みワークフローのタグ参照を `unpinned-uses` として報告しません。
+
+Action の利用を許可リストで制限している場合、登録済みワークフローでは許可リストがタグではなくロックしたコミット SHA で照合されます。
+タグで書いた許可項目は一致しなくなるため、ワイルドカードか完全な SHA を指定してください。
 
 ## GitHub 側の設定
 

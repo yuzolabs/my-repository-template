@@ -30,10 +30,14 @@ repos:
     rev: 9240f708f8d7e2fbd38b67aa6cd17704b1f81e14 # frozen: v1.185.0
     hooks:
       - id: semgrep
-        args: ['--config=auto', '--error']
+        # github-actions-mutable-action-tag cannot read actions.lock and reports locked tag references.
+        args:
+          - '--config=auto'
+          - '--error'
+          - '--exclude-rule=yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag'
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7 # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
         args: ['--persona', 'pedantic']

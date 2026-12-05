@@ -91,4 +91,4 @@ macOS では `brew install agent-browser` でも導入できます。Linux で�
 
 ## 依存関係の自動更新
 
-`.github/dependabot.yml` により、bun、uv、github-actions、pre-commit の 4 つを対象に依存関係を毎週確認します。運用方針や自動マージの設定手順は [Dependabot の自動更新](docs/dependabot.md) を参照してください。
+`.github/dependabot.yml` により、bun、uv、github-actions、pre-commit の 4 つを対象に依存関係を毎週確認します。ワークフローの Action はリリースタグで参照し、`.github/workflows/actions.lock` でコミットを固定しています。`uses:` を変更したときは `gh actions-lock` を実行してください。運用方針や自動マージの設定手順、ロックファイルの詳細は [Dependabot の自動更新](docs/dependabot.md) を参照してください。

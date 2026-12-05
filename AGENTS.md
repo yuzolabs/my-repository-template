@@ -40,6 +40,7 @@ Verification:
 - Never write credentials or tokens to files, PRs, or logs.
 - Agents run directly on the host without a container sandbox (restricted only by Pi permission settings). Do not run destructive commands outside the repository.
 - When changing a security scanner version, update `.pre-commit-config.yaml` and `.github/workflows/security-scan.yml` together.
+- Workflow actions are referenced by release tags and pinned by `.github/workflows/actions.lock`. After changing workflows or `uses:`, run `gh actions-lock` and commit `.github/workflows/` together. Never edit the lockfile by hand.
 
 ## Related Documents
 
