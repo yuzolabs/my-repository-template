@@ -29,15 +29,6 @@ updates:
     commit-message:
       prefix: "ci(deps)"
 
-  - package-ecosystem: docker
-    cooldown:
-      default-days: 7
-    directory: /.devcontainer
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: "build(deps)"
-
   - package-ecosystem: pre-commit
     cooldown:
       default-days: 7

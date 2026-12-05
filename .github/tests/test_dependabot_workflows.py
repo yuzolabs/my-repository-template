@@ -185,7 +185,7 @@ class DependabotWorkflowTests(unittest.TestCase):
     def test_major_updates_are_not_ignored(self):
         dependabot = yaml.safe_load((GITHUB_DIRECTORY / "dependabot.yml").read_text())
         self.assertEqual({entry["package-ecosystem"] for entry in dependabot["updates"]}, {
-            "bun", "uv", "github-actions", "docker", "pre-commit",
+            "bun", "uv", "github-actions", "pre-commit",
         })
         for entry in dependabot["updates"]:
             self.assertNotIn("ignore", entry)
