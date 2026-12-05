@@ -61,9 +61,23 @@ wt switch --create <branch>
 worktree-path = "{{ repo_path }}/../{{ repo }}.worktrees/{{ branch | sanitize }}"
 ```
 
+## Agent Skills
+
+`.agents/skills/` 配下に次の 4 つのスキルを配置しています。
+
+- `agent-browser`: `agent-browser` CLI を用いたブラウザ操作スキルです。
+- `skill-creator`: 新しいスキルの作成と検証を支援するスキルです。
+- `markdown-format`: Markdown の構文チェックと日本語を校正するリポジトリ独自のスキルです。
+- `pr-description`: ブランチの差分から `pr.md` を生成するリポジトリ独自のスキルです。
+
+`agent-browser` は [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) のコミット `4720bc3dd73f2c8f7c84f415adfa560330b924c4`（2026-11-13、Apache-2.0）から `skills/agent-browser/SKILL.md` と `LICENSE` を変更せずに取り込んだものです。
+`skill-creator` は [anthropics/skills](https://github.com/anthropics/skills) のコミット `1ed29a03dc852d30fa6ef2ca53a67dc2c2c2c563`（2026-02-06、Apache-2.0、`LICENSE.txt` 同梱）から `skills/skill-creator/` を変更せずに取り込んだものです。
+上流の最新版は評価用スクリプトが Claude Code（`.claude/commands` と `claude -p`）を前提にしているため、Pi を前提とするこのテンプレートではこの版に固定しています。
+上流から取り込んだ 2 つのスキルは本文を編集しません。同期するときは上流の対象コミットからファイルを取得して上書きし、この README の取り込み元コミットを更新します。
+
 ## ブラウザ操作（agent-browser）
 
-`.agents/skills/agent-browser` を利用する場合は、ホストに `agent-browser` とブラウザ本体を導入します。
+`.agents/skills/agent-browser` を利用する場合は、ホストに `agent-browser`（0.26.0 以降）とブラウザ本体を導入します。
 
 ```bash
 npm install -g agent-browser

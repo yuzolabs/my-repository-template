@@ -5,8 +5,11 @@ repos:
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: check-yaml
+      # Skills copied from upstream stay byte-identical so they can be synced by overwriting.
       - id: end-of-file-fixer
+        exclude: '^\.agents/skills/(agent-browser|skill-creator)/'
       - id: trailing-whitespace
+        exclude: '^\.agents/skills/(agent-browser|skill-creator)/'
       - id: check-json
       - id: check-toml
       - id: detect-private-key
