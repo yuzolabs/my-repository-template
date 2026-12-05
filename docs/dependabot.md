@@ -64,6 +64,22 @@ Dependabot の PR でもセキュリティスキャンを省略しません。
 機能テストは含まれないため、プロジェクト固有のテストは別途追加してください。
 追加した必須ジョブは、集約ジョブの `needs` にも含めてください。
 
+## セキュリティスキャナの版管理
+
+セキュリティスキャナの版は `.pre-commit-config.yaml` を正とします。
+CI（`.github/workflows/security-scan.yml`）は同じ版を使います。
+Semgrep は同じ版の公式コンテナを digest 付きで指定します。
+gitleaks は `GITLEAKS_VERSION` で指定し、zizmor は zizmor-action の `version` で指定します。
+zizmor-action の `version` の既定値は `latest` で固定されないため、版を明示しています。
+
+`.github/tests/test_security_scanner_versions.py`（`bun run test` で実行）が、CI と pre-commit の版の一致と Semgrep の引数の一致を検査します。
+あわせて、フックの `rev` がコミット SHA と `# frozen: vX.Y.Z` コメントで固定されていることも検査します。
+
+Dependabot の pre-commit 更新は `.pre-commit-config.yaml` だけを更新します。
+そのため Semgrep、gitleaks、zizmor の更新 PR ではこのテストが失敗し、必須 CI `dependency-update-ci` が失敗して自動マージされません。
+所有者が CI 側の版（Semgrep はコンテナの digest も）を同じ版に合わせてからマージしてください。
+Dependabot 以外のコミットが入った PR は自動マージの対象外になるため、手動でマージします。
+
 ## GitHub 側の設定
 
 リポジトリの設定は、テンプレートから作成したリポジトリには引き継がれません。

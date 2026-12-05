@@ -25,6 +25,7 @@ Verification:
 - `bun run lint:docs`: runs textlint on `README.md`, `AGENTS.md`, and `docs/**/*.md`.
 - `bun run test`: runs Python unittest for workflow guards under `.github/tests`.
 - `uv run prek run --all-files`: runs Git hooks on every file (Semgrep fetches `--config auto` rules over the network).
+- `uv run prek run --all-files --hook-stage manual`: runs `gitleaks-history` to scan the full Git history for secrets.
 
 ## Definition of Done
 
@@ -38,6 +39,7 @@ Verification:
 - Do not add or update dependencies (`package.json`, `bun.lock`, `pyproject.toml`, `uv.lock`) without approval.
 - Never write credentials or tokens to files, PRs, or logs.
 - Agents run directly on the host without a container sandbox (restricted only by Pi permission settings). Do not run destructive commands outside the repository.
+- When changing a security scanner version, update `.pre-commit-config.yaml` and `.github/workflows/security-scan.yml` together.
 
 ## Related Documents
 

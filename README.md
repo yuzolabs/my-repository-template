@@ -84,6 +84,11 @@ macOS では `brew install agent-browser` でも導入できます。Linux で�
 > Semgrep は `--config auto` でリポジトリの言語構成に合わせてコミュニティルールを自動選択します。gitleaks の誤検知が出た場合は `.gitleaks.toml` の `allowlist` に追記して運用してください。
 > zizmor は `--persona pedantic` で厳しめの慣習やスタイル指摘まで出力します。設定は運用に合わせて変更してください。
 
+セキュリティスキャナの版は `.pre-commit-config.yaml` を正とし、`.github/tests/test_security_scanner_versions.py` が CI との一致を検査します。
+通常のコミット前フックの gitleaks はステージ済みの変更だけを検査します。
+ローカルに取得済みの全履歴を検査するには `uv run prek run --all-files --hook-stage manual` を実行します。
+履歴の誤検知は `.gitleaksignore` に fingerprint で登録します。
+
 ## 依存関係の自動更新
 
 `.github/dependabot.yml` により、bun、uv、github-actions、pre-commit の 4 つを対象に依存関係を毎週確認します。運用方針や自動マージの設定手順は [Dependabot の自動更新](docs/dependabot.md) を参照してください。
